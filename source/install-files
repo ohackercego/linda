@@ -4,6 +4,7 @@ NVDAObjects/AtSpi/__init__.py
 NVDAObjects/AtSpi/chromium.py
 NVDAObjects/AtSpi/compoundText.py
 NVDAObjects/AtSpi/deletion.py
+NVDAObjects/AtSpi/qtText.py
 NVDAObjects/AtSpi/terminal.py
 NVDAObjects/AtSpi/textInfo.py
 NVDAObjects/AtSpi/typeAhead.py
@@ -117,6 +118,7 @@ appModules/obu.py
 appModules/openwith.py
 appModules/outlook.py
 appModules/pidgin.py
+appModules/konversation.py
 appModules/plasmashell.py
 appModules/poedit.py
 appModules/powerpnt.py
