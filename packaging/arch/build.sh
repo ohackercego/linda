@@ -24,7 +24,7 @@ WX_SRC="${WX_BUILD:-$WORK/wx}/wxpython-4.3.2"
 DS_SRC="$WORK/detect_secrets-1.5.0"
 PRIVATE="/usr/lib/linda/python"
 ARCH_PKG="x86_64"
-PACOTES="meson ninja gcc pkgconf gettext git curl tar xz which zstd libarchive python python-pip python-setuptools cython python-numpy python-pillow python-yaml python-six python-requests python-configobj python-cryptography python-gobject gtk3 at-spi2-core liblouis espeak-ng pipewire icu unicode-cldr rust clang webkit2gtk-4.1 gstreamer gst-plugins-base sdl2-compat glu mesa libxinerama libxtst libxxf86vm libsm libnotify libjpeg-turbo libpng libtiff libwebp pcre2 expat wayland wayland-protocols libsecret libxss python-markdown python-pyphen python-regex python-pyserial python-xlib hicolor-icon-theme m4 autoconf automake libtool brltty python-brltty"
+PACOTES="meson ninja gcc pkgconf gettext git curl tar xz which zstd libarchive python python-pip python-setuptools cython python-numpy python-pillow python-yaml python-six python-requests python-configobj python-cryptography python-gobject gtk3 at-spi2-core libevdev liblouis espeak-ng pipewire icu unicode-cldr rust clang webkit2gtk-4.1 gstreamer gst-plugins-base sdl2-compat glu mesa libxinerama libxtst libxxf86vm libsm libnotify libjpeg-turbo libpng libtiff libwebp pcre2 expat wayland wayland-protocols libsecret libxss python-markdown python-pyphen python-regex python-pyserial python-xlib hicolor-icon-theme m4 autoconf automake libtool brltty python-brltty"
 
 log() { printf '== %s\n' "$*"; }
 

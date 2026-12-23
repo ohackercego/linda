@@ -35,7 +35,7 @@ apt-get install -y -qq --no-install-recommends \
   ca-certificates curl git gettext pkg-config meson ninja-build xz-utils \
   dpkg-dev file binutils \
   libatspi2.0-dev libicu-dev liblouis-dev liblouis-data libespeak-ng-dev \
-  libpipewire-0.3-dev clang libclang-dev \
+  libpipewire-0.3-dev libevdev-dev clang libclang-dev \
   python3 python3-dev python3-pip \
   python3-configobj python3-cryptography python3-nh3 python3-pyphen \
   python3-regex python3-requests python3-schedule python3-serial \

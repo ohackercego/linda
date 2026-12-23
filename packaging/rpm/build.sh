@@ -33,7 +33,7 @@ dnf install -y -q \
   python3-devel python3-pip python3-setuptools python3-cython \
   python3-numpy python3-pillow python3-pyyaml python3-six python3-requests \
   python3-configobj python3-cryptography python3-gobject \
-  gtk3 at-spi2-core at-spi2-core-devel \
+  gtk3 at-spi2-core at-spi2-core-devel libevdev-devel \
   liblouis liblouis-devel python3-louis espeak-ng-devel pipewire-devel \
   libicu-devel cldr-emoji-annotation rust cargo \
   gtk3-devel webkit2gtk4.1-devel gstreamer1-devel gstreamer1-plugins-base-devel \
