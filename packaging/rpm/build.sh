@@ -52,7 +52,10 @@ ARCH="$(rpm --eval '%{_arch}')"              # x86_64
 
 # The Meson build runs cargo with --offline: fetch the crates engine/Cargo.lock locks.
 log "baixando as crates do Cargo (engine/Cargo.lock)"
-cargo fetch --locked --manifest-path "$SRC/engine/Cargo.toml"
+# O workspace Cargo do engine foi aposentado (C++20): so busca quando ele existe
+if [ -f "$SRC/engine/Cargo.toml" ]; then
+  cargo fetch --locked --manifest-path "$SRC/engine/Cargo.toml"
+fi
 
 # The user guide's builder needs lxml and the Markdown extensions, build-time only.
 log "instalando as dependências de build da documentação (pip)"
