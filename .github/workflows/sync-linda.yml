@@ -41,6 +41,9 @@ jobs:
           fi
           echo "upstream avançou de $BASE para $(git rev-parse upstream/main)"
           if git merge -q --no-edit upstream/main; then
+            # merge limpo tambem pode ter mudado workflow: tira do commit
+            git checkout HEAD -- .github/workflows/ 2>/dev/null || true
+            git commit -q --amend --no-edit --allow-empty 2>/dev/null || true
             echo "mudou=true" >> "$GITHUB_OUTPUT"
           else
             # resolver conflitos preservando os nossos arquivos de packaging
@@ -51,6 +54,10 @@ jobs:
               esac
               git add "$f"
             done
+            # Os workflows do fork nunca vao no commit do sync: o push que
+            # muda .github/workflows/* e recusado sem a permissao `workflows`
+            # do token. Upstream que mexa neles fica para uma PR separada.
+            git checkout HEAD -- .github/workflows/
             git commit -q -m "sync: merge upstream getlinda/linda $(git rev-parse --short upstream/main)"
             echo "mudou=true" >> "$GITHUB_OUTPUT"
           fi
