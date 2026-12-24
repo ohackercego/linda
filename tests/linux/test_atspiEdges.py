@@ -817,3 +817,132 @@ def test_simpleReviewSkipsCyclesAndLongRunsOfLayoutObjects(tmp_path: Path):
 	)
 	done.assertClean()
 	assert done.value
+
+
+def test_webkitFocusHandoffOnlySpeaksANewMove(tmp_path: Path):
+	"""A late body can replace the paragraph with or without a movement since its announcement."""
+	done = harness.runChild(
+		tmp_path,
+		"""
+		import time
+		from types import SimpleNamespace
+		from unittest.mock import Mock, patch
+
+		import eventHandler
+		from NVDAObjects.AtSpi import AtSpi, WebKitEditor
+		from linuxPlatform.atspi import typedChars
+
+		def handoff(moved=False, typing=False):
+			paragraph = object.__new__(WebKitEditor)
+			body = object.__new__(WebKitEditor)
+			paragraph.atspiParentNode = body.atspiParentNode = object()
+			body._speakAtCaret = Mock()
+			key = SimpleNamespace(typing=typing, text=" ", time=time.monotonic())
+			with patch.object(typedChars, "_lastKeyDown", return_value=key), \
+				patch.object(AtSpi, "event_gainFocus"), patch.object(AtSpi, "event_loseFocus"), \
+				patch.object(AtSpi, "reportFocus") as report, patch.object(WebKitEditor, "_readBeforeCaret"):
+				paragraph.event_gainFocus()
+				if moved or typing:
+					key.time = time.monotonic()
+				eventHandler.lastQueuedFocusObject = body
+				paragraph.event_loseFocus()
+				body.event_gainFocus()
+				body.reportFocus()
+				onTransfer = [report.call_count, body._speakAtCaret.call_count]
+				# A later return from another control should announce the field again.
+				body.event_gainFocus()
+				body.reportFocus()
+				return [onTransfer, report.call_count]
+
+		result = [handoff(), handoff(moved=True), handoff(typing=True)]
+		""",
+		prepare="config",
+	)
+	done.assertClean()
+	assert done.value == [[[0, 0], 1], [[0, 1], 1], [[0, 0], 1]]
+
+
+def test_webkitFollowsACaretWithoutAnEventOnlyInTheFocusedEditor(tmp_path: Path):
+	"""Evolution can move between paragraphs before Linda runs the script and send no caret event."""
+	done = harness.runChild(
+		tmp_path,
+		"""
+		import eventHandler
+		import api
+		import core
+		import textInfos
+		from NVDAObjects.AtSpi import AtSpi, WebKitEditor
+		from linuxPlatform.atspi import handler
+		from linuxPlatform.atspi.client import Node
+
+		document = Node(":1.9", "/document", None)
+		def paragraph(index):
+			return Node(document.busName, f"/paragraph/{index}", None)
+
+		class Page:
+			current = 400
+			probes = []
+
+			def childCount(self, node):
+				return 950 if node == document else 0
+			def childAt(self, node, index):
+				self.probes.append(index)
+				return paragraph(index)
+			def indexInParent(self, node):
+				return int(node.path.rsplit("/", 1)[1])
+			def parent(self, node):
+				return document
+			def caretOffset(self, node):
+				return 0 if node == paragraph(self.current) else -1
+			def attributes(self, node):
+				return {"toolkit": "WebKitGTK", "tag": "div"}
+			def defaultTextAttributes(self, node):
+				return {"editable": "true"}
+			def interfaces(self, node):
+				return {"Text"}
+			def states(self, node):
+				return set()
+
+		page = Page()
+		handler.client = lambda: page
+		handler.getObject = lambda node: node
+		focus = object.__new__(WebKitEditor)
+		focus.node = paragraph(400)
+		focus.atspiParentNode = document
+		focus.atspiAttributes = page.attributes(focus.node)
+		handler._rememberWebKitEditor(document, focus.node)
+		api.getFocusObject = lambda: focus
+		eventHandler.lastQueuedFocusObject = focus
+		queued = []
+		eventHandler.queueEvent = lambda name, node: queued.append((name, node.path))
+		pending = []
+		core.callLater = lambda delay, callback: pending.append(callback)
+		# The normal script sends the movement. Its old paragraph no longer contains the caret.
+		AtSpi._caretMovementScriptHelper = lambda self, gesture, unit: None
+
+		def move():
+			focus._caretMovementScriptHelper(None, textInfos.UNIT_LINE)
+		def finish():
+			while pending:
+				pending.pop(0)()
+
+		move()
+		finish()
+		assert not page.probes and not queued
+		page.current = 401
+		move()
+		eventHandler.lastQueuedFocusObject = None
+		finish()
+		assert not page.probes and not queued
+		eventHandler.lastQueuedFocusObject = focus
+		move()
+		move()
+		finish()
+		result = [queued, page.probes]
+		""",
+		prepare="config",
+	)
+	done.assertClean()
+	queued, probes = done.value
+	assert queued == [["gainFocus", "/paragraph/401"]]
+	assert len(probes) <= 3
