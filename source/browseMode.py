@@ -701,8 +701,8 @@ class BrowseModeTreeInterceptor(treeInterceptorHandler.TreeInterceptor):
 			gui.mainFrame.prePopup()
 			d = self.ElementsListDialog(self)
 			d.ShowModal()
-			pendingActivate = getattr(d, "_pendingActivate", None)
-			pendingMove = getattr(d, "_pendingMove", None)
+			pendingActivate = d._pendingActivate
+			pendingMove = d._pendingMove
 			d.Destroy()
 			gui.mainFrame.postPopup()
 			if pendingActivate is not None:
@@ -1532,6 +1532,11 @@ class ElementsListDialog(
 	lastSelectedElementType = 0
 
 	shouldSuspendConfigProfileTriggers = True
+
+	#: What to do once the dialog has closed, when it was shown as a modal one: activate the element
+	#: chosen, or move to it.
+	_pendingActivate = None
+	_pendingMove = None
 
 	def __init__(self, document):
 		super().__init__(
